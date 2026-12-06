@@ -113,7 +113,7 @@ class $modify(PlayLayer) {
     auto& g = Global::get();
     g.firstAttempt = true;  
 
-    if (!PlayLayer::init(level, b1, b2)) return false;
+    if (!PlayLayer::init(level, b1)) return false;
 
     Global::updateKeybinds();
 

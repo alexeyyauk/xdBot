@@ -2,7 +2,7 @@
 
 #include "../includes.hpp"
 
-class RenderSettingsLayer : public geode::Popup, public TextInputDelegate {
+class RenderSettingsLayer : public geode::Popup {
 	
 public:
 
@@ -39,6 +39,8 @@ public:
 	}
 
 	void textChanged(CCTextInputNode* node) override;
+
+	void saveSettings();
 
 	void onSlider(CCObject*);
 

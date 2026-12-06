@@ -20,21 +20,18 @@ void RenderSettingsLayer::textChanged(CCTextInputNode* node) {
             return secondsInput->setString(mod->getSavedValue<std::string>("render_seconds_after").c_str());
     }
 
-    std::string secondsAfter = secondsInput->getString();
-    std::string args = argsInput->getString();
-    std::string audioArgs = audioArgsInput->getString();
-    std::string videoArgs = videoArgsInput->getString();
-    std::string fadeIn = fadeInInput->getString();
-    std::string fadeOut = fadeOutInput->getString();
-    std::string extension = extensionInput->getString();
+    this->saveSettings();
+}
 
-    mod->setSavedValue("render_seconds_after", secondsAfter);
-    mod->setSavedValue("render_args", args);
-    mod->setSavedValue("render_audio_args", audioArgs);
-    mod->setSavedValue("render_video_args", videoArgs);
-    mod->setSavedValue("render_fade_in_time", fadeIn);
-    mod->setSavedValue("render_fade_out_time", fadeOut);
-    mod->setSavedValue("render_file_extension", extension);
+void RenderSettingsLayer::saveSettings()
+{
+    mod->setSavedValue( "render_seconds_after", std::string( secondsInput->getString() ) );
+    mod->setSavedValue( "render_args", std::string( argsInput->getString() ) );
+    mod->setSavedValue( "render_audio_args", std::string( audioArgsInput->getString() ) );
+    mod->setSavedValue( "render_video_args", std::string( videoArgsInput->getString() ) );
+    mod->setSavedValue( "render_fade_in_time", fadeInInput->getString() );
+    mod->setSavedValue( "render_fade_out_time", fadeOutInput->getString() );
+    mod->setSavedValue( "render_file_extension", extensionInput->getString() );
 }
 
 void RenderSettingsLayer::onDefaults(CCObject*) {
@@ -297,8 +294,8 @@ bool RenderSettingsLayer::init( float w, float h, char const* bgTexture )
     fadeInInput->setScale(0.5f);
     fadeInInput->setPosition(ccp(100, -32));
     fadeInInput->setString(Mod::get()->getSavedValue<std::string>("render_fade_in_time").c_str());
-    fadeInInput->getInputNode()->setDelegate(this);
-    fadeInInput->getInputNode()->setAllowedChars("0123456789.");
+    fadeInInput->setCallback( [ this ] ( std::string const& ) { this->saveSettings(); } );
+    fadeInInput->setFilter("0123456789.");
     menu->addChild(fadeInInput);
     
     CCMenuItemToggler* toggle = CCMenuItemToggler::create(
@@ -339,16 +336,16 @@ bool RenderSettingsLayer::init( float w, float h, char const* bgTexture )
     extensionInput->setScale(0.8f);
     extensionInput->setPosition(ccp(209, -5));
     extensionInput->setString(Mod::get()->getSavedValue<std::string>("render_file_extension").c_str());
-    extensionInput->getInputNode()->setDelegate(this);
-    extensionInput->getInputNode()->setAllowedChars("abcdefghijklmnñopqrstuvwxyz0123456789.");
+    extensionInput->setCallback( [ this ] ( std::string const& ) { this->saveSettings(); } );
+    extensionInput->setFilter("abcdefghijklmnñopqrstuvwxyz0123456789.");
     menu->addChild(extensionInput);
 
     fadeOutInput = TextInput::create(50.f, "s", "bigFont.fnt");
     fadeOutInput->setScale(0.5f);
     fadeOutInput->setPosition(ccp(100, -58));
     fadeOutInput->setString(Mod::get()->getSavedValue<std::string>("render_fade_out_time").c_str());
-    fadeOutInput->getInputNode()->setDelegate(this);
-    fadeOutInput->getInputNode()->setAllowedChars("0123456789.");
+    fadeOutInput->setCallback( [ this ] ( std::string const& ) { this->saveSettings(); } );
+    fadeOutInput->setFilter("0123456789.");
     menu->addChild(fadeOutInput);
 
     toggle = CCMenuItemToggler::create(

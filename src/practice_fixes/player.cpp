@@ -1,16 +1,15 @@
 #include "practice_fixes.hpp"
 
-//todo fixes
 PlayerData PlayerPracticeFixes::saveData(PlayerObject* player) {
     PlayerData data;
 
     #ifdef GEODE_IS_WINDOWS
 
     data.m_rotateObjectsRelated.insert(player->m_rotateObjectsRelated.begin(), player->m_rotateObjectsRelated.end());
-    // data.m_maybeRotatedObjectsMap.insert(player->m_maybeRotatedObjectsMap.begin(), player->m_maybeRotatedObjectsMap.end());
+    data.m_maybeRotatedObjectsMap.insert(player->m_potentialSlopeMap.begin(), player->m_potentialSlopeMap.end());
     data.m_touchedRings.insert(player->m_touchedRings.begin(), player->m_touchedRings.end());
-    data.m_ringRelatedSet.insert(player->m_ringRelatedSet.begin(), player->m_ringRelatedSet.end());
-    data.m_jumpPadRelated.insert(player->m_jumpPadRelated.begin(), player->m_jumpPadRelated.end());
+    data.m_ringRelatedSet.insert(player->m_usedRings.begin(), player->m_usedRings.end());
+    data.m_jumpPadRelated.insert(player->m_touchedForceIds.begin(), player->m_touchedForceIds.end());
     data.m_holdingButtons.insert(player->m_holdingButtons.begin(), player->m_holdingButtons.end());
 
     for (const auto& el : player->m_playerFollowFloats)
@@ -18,8 +17,8 @@ PlayerData PlayerPracticeFixes::saveData(PlayerObject* player) {
 
     #else
 
-    // data.m_jumpPadRelated = player->m_jumpPadRelated;
-    // data.m_holdingButtons = player->m_holdingButtons;
+    data.m_jumpPadRelated = player->m_jumpPadRelated;
+    data.m_holdingButtons = player->m_holdingButtons;
 
     #endif
 
@@ -107,8 +106,8 @@ PlayerData PlayerPracticeFixes::saveData(PlayerObject* player) {
     data.m_lastSpiderFlipTime = player->m_lastSpiderFlipTime;
     data.m_unkBool5 = player->m_unkBool5;
     data.m_maybeIsVehicleGlowing = player->m_maybeIsVehicleGlowing;
-    // data.m_gv0096 = player->m_gv0096;
-    // data.m_gv0100 = player->m_gv0100;
+    data.m_gv0096 = player->m_switchWaveTrailColor;
+    data.m_gv0100 = player->m_practiceDeathEffect;
     data.m_accelerationOrSpeed = player->m_accelerationOrSpeed;
     data.m_snapDistance = player->m_snapDistance;
     data.m_ringJumpRelated = player->m_ringJumpRelated;
@@ -169,7 +168,7 @@ PlayerData PlayerPracticeFixes::saveData(PlayerObject* player) {
     data.m_maybeReverseAcceleration = player->m_maybeReverseAcceleration;
     data.m_xVelocityRelated2 = player->m_xVelocityRelated2;
     data.m_isDashing = player->m_isDashing;
-    // data.m_unk9e8 = player->m_unk9e8;
+    data.m_unk9e8 = player->m_dashFireFrame;
     data.m_groundObjectMaterial = player->m_groundObjectMaterial;
     data.m_vehicleSize = player->m_vehicleSize;
     data.m_playerSpeed = player->m_playerSpeed;
@@ -195,19 +194,19 @@ PlayerData PlayerPracticeFixes::saveData(PlayerObject* player) {
     data.m_unkA99 = player->m_unkA99;
     data.m_totalTime = player->m_totalTime;
     data.m_isBeingSpawnedByDualPortal = player->m_isBeingSpawnedByDualPortal;
-    // data.m_unkAAC = player->m_unkAAC;
+    data.m_unkAAC = player->m_audioScale;
     data.m_unkAngle1 = player->m_unkAngle1;
     data.m_yVelocityRelated3 = player->m_yVelocityRelated3;
-    // data.m_gamevar0060 = player->m_gamevar0060;
+    data.m_gamevar0060 = player->m_defaultMiniIcon;
     data.m_swapColors = player->m_swapColors;
-    // data.m_gamevar0062 = player->m_gamevar0062;
+    data.m_gamevar0062 = player->m_switchDashFireColor;
     data.m_followRelated = player->m_followRelated;
     data.m_unk838 = player->m_unk838;
     data.m_stateOnGround = player->m_stateOnGround;
     data.m_stateUnk = player->m_stateUnk;
-    data.m_stateNoStickX = player->m_stateNoStickX;
-    data.m_stateNoStickY = player->m_stateNoStickY;
-    data.m_stateUnk2 = player->m_stateUnk2;
+    // data.m_stateNoStickX = player->m_stateNoStickX;
+    // data.m_stateNoStickY = player->m_stateNoStickY;
+    // data.m_stateUnk2 = player->m_stateUnk2;
     data.m_stateBoostX = player->m_stateBoostX;
     data.m_stateBoostY = player->m_stateBoostY;
     data.m_maybeStateForce2 = player->m_maybeStateForce2;
@@ -253,9 +252,9 @@ PlayerData PlayerPracticeFixes::saveData(PlayerObject* player) {
     data.m_isOutOfBounds = player->m_isOutOfBounds;
     data.m_fallStartY = player->m_fallStartY;
     data.m_disablePlayerSqueeze = player->m_disablePlayerSqueeze;
-    // data.m_robotHasRun3 = player->m_robotHasRun3;
-    // data.m_robotHasRun2 = player->m_robotHasRun2;
-    // data.m_item20 = player->m_item20;
+    data.m_robotHasRun3 = player->m_robotAnimation1Enabled;
+    data.m_robotHasRun2 = player->m_robotAnimation2Enabled;
+    data.m_item20 = player->m_spiderAnimationEnabled;
     data.m_ignoreDamage = player->m_ignoreDamage;
     data.m_enable22Changes = player->m_enable22Changes;
     return data;
@@ -274,10 +273,10 @@ void PlayerPracticeFixes::applyData(PlayerObject* player, PlayerData data, bool 
     #ifdef GEODE_IS_WINDOWS
 
     player->m_rotateObjectsRelated.insert(data.m_rotateObjectsRelated.begin(), data.m_rotateObjectsRelated.end());
-    // player->m_maybeRotatedObjectsMap.insert(data.m_maybeRotatedObjectsMap.begin(), data.m_maybeRotatedObjectsMap.end());
+    player->m_potentialSlopeMap.insert(data.m_maybeRotatedObjectsMap.begin(), data.m_maybeRotatedObjectsMap.end());
     player->m_touchedRings.insert(data.m_touchedRings.begin(), data.m_touchedRings.end());
-    player->m_ringRelatedSet.insert(data.m_ringRelatedSet.begin(), data.m_ringRelatedSet.end());
-    player->m_jumpPadRelated.insert(data.m_jumpPadRelated.begin(), data.m_jumpPadRelated.end());
+    player->m_usedRings.insert(data.m_ringRelatedSet.begin(), data.m_ringRelatedSet.end());
+    player->m_touchedForceIds.insert(data.m_jumpPadRelated.begin(), data.m_jumpPadRelated.end());
     player->m_holdingButtons.insert(data.m_holdingButtons.begin(), data.m_holdingButtons.end());
 
     player->m_playerFollowFloats.clear();
@@ -287,8 +286,8 @@ void PlayerPracticeFixes::applyData(PlayerObject* player, PlayerData data, bool 
 
     #else
 
-    // player->m_jumpPadRelated = data.m_jumpPadRelated;
-    // player->m_holdingButtons = data.m_holdingButtons;
+    player->m_jumpPadRelated = data.m_jumpPadRelated;
+    player->m_holdingButtons = data.m_holdingButtons;
 
     #endif
 
@@ -425,7 +424,7 @@ void PlayerPracticeFixes::applyData(PlayerObject* player, PlayerData data, bool 
     player->m_maybeReverseAcceleration = data.m_maybeReverseAcceleration;
     player->m_xVelocityRelated2 = data.m_xVelocityRelated2;
     if (!isFakePlayer) player->m_isDashing = data.m_isDashing;
-    // player->m_unk9e8 = data.m_unk9e8;
+    player->m_dashFireFrame = data.m_unk9e8;
     player->m_groundObjectMaterial = data.m_groundObjectMaterial;
     player->m_vehicleSize = data.m_vehicleSize;
     player->m_playerSpeed = data.m_playerSpeed;
@@ -451,19 +450,19 @@ void PlayerPracticeFixes::applyData(PlayerObject* player, PlayerData data, bool 
     player->m_unkA99 = data.m_unkA99;
     player->m_totalTime = data.m_totalTime;
     player->m_isBeingSpawnedByDualPortal = data.m_isBeingSpawnedByDualPortal;
-    // player->m_unkAAC = data.m_unkAAC;
+    player->m_audioScale = data.m_unkAAC;
     player->m_unkAngle1 = data.m_unkAngle1;
     player->m_yVelocityRelated3 = data.m_yVelocityRelated3;
-    // player->m_gamevar0060 = data.m_gamevar0060;
+    player->m_defaultMiniIcon = data.m_gamevar0060;
     player->m_swapColors = data.m_swapColors;
-    // player->m_gamevar0062 = data.m_gamevar0062;
+    player->m_switchDashFireColor = data.m_gamevar0062;
     player->m_followRelated = data.m_followRelated;
     player->m_unk838 = data.m_unk838;
     player->m_stateOnGround = data.m_stateOnGround;
     player->m_stateUnk = data.m_stateUnk;
-    player->m_stateNoStickX = data.m_stateNoStickX;
-    player->m_stateNoStickY = data.m_stateNoStickY;
-    player->m_stateUnk2 = data.m_stateUnk2;
+    // player->m_stateNoStickX = data.m_stateNoStickX;
+    // player->m_stateNoStickY = data.m_stateNoStickY;
+    // player->m_stateUnk2 = data.m_stateUnk2;
     player->m_stateBoostX = data.m_stateBoostX;
     player->m_stateBoostY = data.m_stateBoostY;
     player->m_maybeStateForce2 = data.m_maybeStateForce2;
@@ -508,9 +507,9 @@ void PlayerPracticeFixes::applyData(PlayerObject* player, PlayerData data, bool 
     player->m_isOutOfBounds = data.m_isOutOfBounds;
     player->m_fallStartY = data.m_fallStartY;
     player->m_disablePlayerSqueeze = data.m_disablePlayerSqueeze;
-    // player->m_robotHasRun3 = data.m_robotHasRun3;
-    // player->m_robotHasRun2 = data.m_robotHasRun2;
-    // player->m_item20 = data.m_item20;
+    player->m_robotAnimation1Enabled = data.m_robotHasRun3;
+    player->m_robotAnimation2Enabled = data.m_robotHasRun2;
+    player->m_spiderAnimationEnabled = data.m_item20;
     player->m_ignoreDamage = data.m_ignoreDamage;
     player->m_enable22Changes = data.m_enable22Changes;
 

@@ -27,18 +27,20 @@ class $modify(CCMenu) {
 };
 
 void LoadMacroLayer::open(geode::Popup* layer, geode::Popup* layer2, bool autosaves) {
-	std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>("macros_folder");
+	std::error_code ec;
 
-	if (!std::filesystem::exists(path)) {
-		if (utils::file::createDirectoryAll(path).isErr())
-			return FLAlertLayer::create("Error", "There was an error getting the folder. ID: 6", "Ok")->show();
+	std::filesystem::path path = Utils::getFolderSetting( "macros_folder" );
+	if (!std::filesystem::exists( path, ec ) )
+	{
+		std::filesystem::create_directories( path, ec );
+		if ( ec ) return FLAlertLayer::create( "Error", "There was an error getting the folder. ID: 6", "Ok" )->show();
 	}
 
-	path = Mod::get()->getSettingValue<std::filesystem::path>("autosaves_folder");
-
-	if (!std::filesystem::exists(path)) {
-		if (utils::file::createDirectoryAll(path).isErr())
-			return FLAlertLayer::create("Error", "There was an error getting the folder. ID: 61", "Ok")->show();
+	path = Utils::getFolderSetting( "autosaves_folder" );
+	if ( !std::filesystem::exists( path, ec ) )
+	{
+		std::filesystem::create_directories( path, ec );
+		if ( ec ) return FLAlertLayer::create( "Error", "There was an error getting the folder. ID: 61", "Ok" )->show();
 	}
 
 	LoadMacroLayer* layerReal = create(layer, layer2, autosaves);
@@ -46,8 +48,9 @@ void LoadMacroLayer::open(geode::Popup* layer, geode::Popup* layer2, bool autosa
 	layerReal->show();
 }
 
-void LoadMacroLayer::textChanged(CCTextInputNode* node) {
-	search = Utils::toLower(node->getString());
+void LoadMacroLayer::onSearchChanged( std::string const& text )
+{
+	search = Utils::toLower( text );
 	if (search != "") {
 		searchOff->setVisible(true);
 		searchOff->setOpacity(184);
@@ -148,11 +151,12 @@ void LoadMacroLayer::onImportMacro(CCObject*)
 
 	async::spawn(
 	file::pick(file::PickMode::OpenFile, fileOptions),
-	[this](Result<std::optional<std::filesystem::path>> result) {
+	[this]( auto result )
+	{
 		if ( !result.isOk() ) return;
 		const auto& selectedPath = result.unwrap();
 		if ( !selectedPath ) return;
-		auto path = *selectedPath;
+		auto path = std::filesystem::path( selectedPath->string() );;
 
 		auto& g = Global::get();
 		Macro tempMacro;
@@ -187,7 +191,7 @@ void LoadMacroLayer::onImportMacro(CCObject*)
 
 		std::string name = path.filename().string().substr(0, path.filename().string().find_last_of('.'));
 
-		std::filesystem::path newPath = Mod::get()->getSettingValue<std::filesystem::path>("macros_folder") / name;
+		std::filesystem::path newPath = Utils::getFolderSetting( "macros_folder" ) / name;
 
 		std::string pathString = newPath.string();
 
@@ -241,7 +245,7 @@ bool LoadMacroLayer::init(geode::Popup* layer, geode::Popup* layer2, bool autosa
 
 	setTitle(isMerge ? "Merge Macro" : "Load Macro");
 	m_title->setPositionY(m_title->getPositionY() + 5);
-    m_closeBtn->getNormalImage()->setScale(0.6f);
+    m_closeBtn->setScale(0.6f);
 
 	cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
@@ -263,7 +267,7 @@ bool LoadMacroLayer::init(geode::Popup* layer, geode::Popup* layer2, bool autosa
 
 		searchInput = TextInput::create(235, "Search Macro", "bigFont.fnt");
 		searchInput->setPositionY(100);
-		searchInput->setDelegate(this);
+		searchInput->setCallback( [ this ] ( std::string const& text ) { this->onSearchChanged( text ); } );
 		menu->addChild(searchInput);
 
 		CCSprite* emptyBtn = CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png");
@@ -421,8 +425,14 @@ void LoadMacroLayer::updateSort(CCObject*) {
 void LoadMacroLayer::addList(bool refresh, float prevScroll) {
 	cocos2d::CCSize winSize = cocos2d::CCDirector::sharedDirector()->getWinSize();
 
-	std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>(isAutosaves ? "autosaves_folder" : "macros_folder");
-	std::vector<std::filesystem::path> macros = file::readDirectory(path).unwrapOrDefault();
+	std::filesystem::path path = Utils::getFolderSetting(isAutosaves ? "autosaves_folder" : "macros_folder");
+	std::string folderStr = path.string();
+
+	std::vector<std::filesystem::path> macros;
+	std::error_code ec;
+	for ( auto const& entry : std::filesystem::directory_iterator( path, ec ) ) macros.push_back( entry.path() );
+
+	geode::log::info( "xdBot: scanning '{}' -> {} entries (error: {})", folderStr, macros.size(), ec.message() );
 
 	CCArray* cells = CCArray::create();
 

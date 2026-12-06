@@ -33,10 +33,10 @@ class $modify(CCScheduler) {
         float speedhack = 1.f;
 
         if (g.speedhackEnabled && !g.frameStepper) {
-            std::string speedhackValue = g.mod->getSavedValue<std::string>("macro_speedhack");
+            std::string speedhackValue = g.mod->getSavedValue<std::string>( "macro_speedhack" );
 
             if (speedhackValue != "0.0" && speedhackValue != "") {
-                speedhack = std::stof(speedhackValue);
+                speedhack = geode::utils::numFromString<float>(speedhackValue).unwrapOr( 1.f );
                 float decimals = speedhack - static_cast<int>(speedhack);
 
                 float closest = safeValues[0];
@@ -252,7 +252,7 @@ class $modify(GJGameLevel) {
 
 class $modify(EffectGameObject) {
 
-    void triggerObject(GJBaseGameLayer* p0, int p1, gd::vector<int> const* p2) {
+    void triggerObject(GJBaseGameLayer* p0, int p1, std::vector<int> const* p2) {
         if (!Global::get().disableShaders)
             return EffectGameObject::triggerObject(p0, p1, p2);
 

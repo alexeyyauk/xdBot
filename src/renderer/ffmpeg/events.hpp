@@ -15,51 +15,51 @@ namespace impl {
     struct Dummy {};
     using writeFrame_t = geode::Result<>(Dummy::*)(std::vector<uint8_t> const&);
 
-    class CreateRecorderEvent : public geode::ThreadSafeEvent<CreateRecorderEvent, bool(void** out)> {
+    class CreateRecorderEvent : public geode::Event<CreateRecorderEvent, bool(void** out)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class DeleteRecorderEvent : public geode::ThreadSafeEvent<DeleteRecorderEvent, bool(void* recorder)> {
+    class DeleteRecorderEvent : public geode::Event<DeleteRecorderEvent, bool(void* recorder)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class InitRecorderEvent : public geode::ThreadSafeEvent<InitRecorderEvent,
+    class InitRecorderEvent : public geode::Event<InitRecorderEvent,
         bool(void* recorder, const RenderSettings* settings, geode::Result<>* result)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class StopRecorderEvent : public geode::ThreadSafeEvent<StopRecorderEvent, bool(void* recorder)> {
+    class StopRecorderEvent : public geode::Event<StopRecorderEvent, bool(void* recorder)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class GetWriteFrameFunctionEvent : public geode::ThreadSafeEvent<GetWriteFrameFunctionEvent,
+    class GetWriteFrameFunctionEvent : public geode::Event<GetWriteFrameFunctionEvent,
         bool(writeFrame_t* out)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class CodecRecorderEvent : public geode::ThreadSafeEvent<CodecRecorderEvent,
+    class CodecRecorderEvent : public geode::Event<CodecRecorderEvent,
         bool(std::vector<std::string>* out)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class MixVideoAudioEvent : public geode::ThreadSafeEvent<MixVideoAudioEvent,
+    class MixVideoAudioEvent : public geode::Event<MixVideoAudioEvent,
         bool(const std::filesystem::path* videoFile, const std::filesystem::path* audioFile,
              const std::filesystem::path* outputMp4File, geode::Result<>* result)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
-    class MixVideoRawEvent : public geode::ThreadSafeEvent<MixVideoRawEvent,
+    class MixVideoRawEvent : public geode::Event<MixVideoRawEvent,
         bool(const std::filesystem::path* videoFile, const std::vector<float>* raw,
              const std::filesystem::path* outputMp4File, geode::Result<>* result)> {
     public:
-        using ThreadSafeEvent::ThreadSafeEvent;
+        using Event::Event;
     };
 
 }

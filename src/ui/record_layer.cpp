@@ -92,9 +92,22 @@ class $modify(PauseLayer) {
             return;
         }
 
-        CCNode* menu = this->getChildByID("right-button-menu");
-        menu->addChild(btn);
-        menu->updateLayout();
+        CCNode* rightMenu = Loader::get()->isModLoaded( "geode.node-ids" ) ? this->getChildByID( "right-button-menu" ) : nullptr;
+
+        if ( rightMenu )
+        {
+            rightMenu->addChild( btn );
+            rightMenu->updateLayout();
+            return;
+        }
+
+        // geode::log::warn( "xdBot: right-button-menu not found, using fallback button menu" );
+
+        CCMenu* menu = CCMenu::create();
+        menu->setID( "button"_spr );
+        addChild( menu );
+        btn->setPosition( { 214, 88 } );
+        menu->addChild( btn );
     }
 };
 
@@ -471,7 +484,6 @@ void RecordLayer::toggleSetting(CCObject* obj) {
 }
 
 void RecordLayer::showKeybindsWarning() {
-    if (!mod->setSavedValue("opened_keybinds", true))
         FLAlertLayer::create(
             "Warning",
             "Scroll down to find xdBot's keybinds",
@@ -482,25 +494,7 @@ void RecordLayer::showKeybindsWarning() {
 void RecordLayer::openKeybinds(CCObject*) {
 #ifdef GEODE_IS_WINDOWS
 
-    MoreOptionsLayer::create()->onKeybindings(nullptr);
-    CCScene* scene = CCDirector::get()->getRunningScene();
-
-    FLAlertLayer* layer = typeinfo_cast<FLAlertLayer*>(scene->getChildren()->lastObject());
-    if (!layer) return showKeybindsWarning();
-
-    CCLayer* mainLayer = layer->getChildByType<CCLayer>(0);
-    if (!mainLayer) return showKeybindsWarning();
-
-    CCNode* scrollLayer = mainLayer->getChildByID("ScrollLayer");
-    if (!scrollLayer) return showKeybindsWarning();
-
-    CCNode* contentLayer = scrollLayer->getChildByID("content-layer");
-    if (!contentLayer) return showKeybindsWarning();
-
-    CCNode* xdBot = contentLayer->getChildByID("xdBot");
-    if (!xdBot) return showKeybindsWarning();
-
-    contentLayer->setPositionY(xdBot->getPositionY() - 118);
+    showKeybindsWarning();
 
 #else
 
@@ -514,7 +508,7 @@ void RecordLayer::openPresets(CCObject*) {
 }
 
 void RecordLayer::onAutosaves(CCObject*) {
-    std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>("autosaves_folder");
+    std::filesystem::path path = std::filesystem::path( Mod::get()->getSettingValue<std::string>( "autosaves_folder" ) );
 
     if (std::filesystem::exists(path))
         LoadMacroLayer::open(static_cast<geode::Popup*>(this), nullptr, true);
@@ -556,7 +550,7 @@ bool RecordLayer::init( float w, float h, char const* bgTexture )
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
 
     m_closeBtn->setPosition(m_closeBtn->getPosition() + ccp(-6.75, 6.75));
-    m_closeBtn->getNormalImage()->setScale(0.575f);
+    m_closeBtn->setScale(0.575f);
 
     menu = CCMenu::create();
     m_mainLayer->addChild(menu);

@@ -18,7 +18,7 @@ class $modify(PlayLayer) {
     }
 
     bool init(GJGameLevel * level, bool b1, bool b2) {
-        if (!PlayLayer::init(level, b1, b2)) return false;
+        if (!PlayLayer::init(level, b1)) return false;
 
         Interface::addLabels(this);
         Interface::addButtons(this);
@@ -106,8 +106,11 @@ void Interface::updateLabels() {
 
     if (!pl) return;
 
-    if (g.state == state::none || !g.frameLabel)
-        static_cast<CCLabelBMFont*>(pl->getChildByID("frame-label"_spr))->setString("");
+    if ( g.state == state::none || !g.frameLabel )
+    {
+        if ( const auto lbl = typeinfo_cast<CCLabelBMFont*>( pl->getChildByID( "frame-label"_spr ) ) )
+            lbl->setString( "" );
+    }
 
     CCLabelBMFont* label = typeinfo_cast<CCLabelBMFont*>(pl->getChildByID("state-label"_spr));
 
@@ -154,6 +157,7 @@ void Interface::updateButtons() {
     CCNode* disableStepperBtn = menu->getChildByID("disable-stepper-btn");
     CCNode* stepFrameBtn = menu->getChildByID("step-frame-btn");
     CCNode* speedhackBtn = menu->getChildByID("speedhack-btn");
+    if ( !disableStepperBtn || !stepFrameBtn || !speedhackBtn ) return;
 
     disableStepperBtn->setPosition(ccp(
         g.mod->getSavedValue<float>("button_off_pos_x"),

@@ -413,18 +413,19 @@ void ClickSettingsLayer::onSelectFile(CCObject*) {
 
 	async::spawn(
 		file::pick(file::PickMode::OpenFile, fileOptions),
-		[this](Result<std::optional<std::filesystem::path>> result) {
+		[this]( auto result )
+		{
 			if ( !result.isOk() ) return;
 			const auto& selectedPath = result.unwrap();
 			if ( !selectedPath ) return;
-			auto path = *selectedPath;
+			const auto path = std::filesystem::path( selectedPath->string() );
 
 			filenameLabel->setString(path.filename().string().c_str());
 
 			settings.path = path;
 			saveSettings();
 
-			static_cast<ClickbotLayer*>(clickbotLayer)->updateLabels();
+			static_cast<ClickbotLayer*>( clickbotLayer )->updateLabels();
 		});
 }
 
@@ -439,7 +440,7 @@ void ClickSettingsLayer::onRestore(CCObject*) {
 
 	settings.disabled = false;
 	
-	std::filesystem::path path = Mod::get()->getResourcesDir() / fmt::format("default_{}.mp3", button);
+	std::filesystem::path path = std::filesystem::path( ( Mod::get()->getResourcesDir() / fmt::format( "default_{}.mp3", button ) ).string());
 
 	filenameLabel->setString(path.filename().string().c_str());
 

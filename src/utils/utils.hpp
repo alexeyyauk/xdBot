@@ -31,4 +31,9 @@ public:
         return widen(str.c_str());
     }
 
+    static std::filesystem::path getFolderSetting( char const* key )
+    {
+        return { geode::Mod::get()->getSettingValue<asp::fs::Path>( key ).string() };
+    }
+
 };

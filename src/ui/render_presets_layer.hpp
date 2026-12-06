@@ -108,7 +108,7 @@ private:
     }
 
     void openRendersFolder(CCObject*) {
-        std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>("render_folder");
+        std::string path = Mod::get()->getSettingValue<asp::fs::Path>("render_folder").string();
 
         if (std::filesystem::exists(path))
             file::openFolder(path);

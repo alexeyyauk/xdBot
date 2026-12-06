@@ -5,6 +5,8 @@
 
 #include <random>
 
+#include <string_view>
+
 class $modify(CCTextInputNode) {
 
     bool ccTouchBegan(cocos2d::CCTouch * v1, cocos2d::CCEvent * v2) {
@@ -55,7 +57,7 @@ bool Global::hasIncompatibleMods() {
   #ifdef GEODE_IS_WINDOWS
 
   if (Mod* mod = Loader::get()->getLoadedMod("tobyadd.gdh")) {
-    std::filesystem::path configPath = mod->getSaveDir() / "config.json";
+    std::filesystem::path configPath = ( mod->getSaveDir() / "config.json" ).string();
 	  using namespace nlohmann;
 
     if (std::filesystem::exists(configPath)) {
@@ -327,8 +329,8 @@ $execute{
   }
 
   if (!g.mod->setSavedValue("defaults_set_12", true)) {
-    g.mod->setSettingValue<std::filesystem::path>("macros_folder", g.mod->getSaveDir() / "macros");
-    g.mod->setSettingValue<std::filesystem::path>("autosaves_folder", g.mod->getSaveDir() / "autosaves");
+    g.mod->setSettingValue<asp::fs::Path>( "macros_folder", g.mod->getSaveDir() / "macros" );
+    g.mod->setSettingValue<asp::fs::Path>( "autosaves_folder", g.mod->getSaveDir() / "autosaves" );
   }
 
   #ifdef GEODE_IS_ANDROID
@@ -370,7 +372,7 @@ $execute{
   }
 
   if (!g.mod->setSavedValue("defaults_set3", true)) {
-    g.mod->setSettingValue<std::filesystem::path>("render_folder", g.mod->getSaveDir() / "renders");
+    g.mod->setSettingValue<asp::fs::Path>( "render_folder", g.mod->getSaveDir() / "renders" );
     g.mod->setSavedValue("render_file_extension", std::string(".mp4"));
     g.mod->setSavedValue("render_sfx_volume", 1.f);
     g.mod->setSavedValue("render_music_volume", 1.f);

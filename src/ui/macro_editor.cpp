@@ -233,9 +233,9 @@ bool MacroEditLayer::init( float w, float h, char const* bgTexture )
     menu->addChild(lbl);
 
     pageInput = TextInput::create(36, "0");
-    pageInput->getInputNode()->setAllowedChars("0123456789");
-    pageInput->getInputNode()->setMaxLabelLength(5);
-    pageInput->getInputNode()->setDelegate(this);
+    pageInput->setFilter("0123456789");
+    pageInput->setMaxCharCount(5);
+    pageInput->setCallback( [ this ] ( std::string const& text ) { this->onPageChanged( text ); } );
     pageInput->setPosition({23.5, 91});
     pageInput->setScale(0.55f);
     menu->addChild(pageInput);
@@ -258,9 +258,9 @@ bool MacroEditLayer::init( float w, float h, char const* bgTexture )
     frameInput = TextInput::create(70, "236");
     frameInput->setPosition({xPos + 91, yPos});
     frameInput->setScale(0.625f);
-    frameInput->getInputNode()->setAllowedChars("0123456789");
-    frameInput->getInputNode()->setMaxLabelLength(8);
-    frameInput->getInputNode()->setDelegate(this);
+    frameInput->setFilter("0123456789");
+    frameInput->setMaxCharCount(8);
+    frameInput->setCallback( [ this ] ( std::string const& text ) { this->onFrameChanged( text ); } );
     selectedInputMenu->addChild(frameInput);
 
     spr = CCSprite::createWithSpriteFrameName("edit_leftBtn_001.png");
@@ -402,6 +402,24 @@ bool MacroEditLayer::init( float w, float h, char const* bgTexture )
     return true;
 }
 
+void MacroEditLayer::onPageChanged( std::string const& text )
+{
+    auto result = geode::utils::numFromString<int>( text );
+    if ( !result.isOk() ) return;
+    const int page = result.unwrap();
+    if ( page <= 0 ) return;
+    this->loadPage( page );
+    this->reSelectInput();
+}
+
+void MacroEditLayer::onFrameChanged( std::string const& text )
+{
+    auto result = geode::utils::numFromString<int>( text );
+    if ( !result.isOk() ) return;
+    const int frame = result.unwrap();
+    this->changeSelectedInputFrame( frame, false );
+}
+
 void MacroEditLayer::loadPage(int page) {
     currentPage = page;
 
@@ -527,39 +545,6 @@ InputText MacroEditLayer::getInputText(input input) {
     };
 
     return ret;
-}
-
-void MacroEditLayer::textChanged(CCTextInputNode* input) {
-    if (!input || !editLayer) return;
-
-    std::string text = input->getString();
-
-    if (text == "") return;
-
-    if (input == editLayer->pageInput->getInputNode()) {
-        auto result = geode::utils::numFromString<int>(text);
-        if (!result.isOk()) return;
-
-        int page = result.unwrap();
-
-        if (page <= 0) return;
-
-        editLayer->loadPage(page);
-        editLayer->reSelectInput();
-
-        return;
-    }
-
-    if (input == editLayer->frameInput->getInputNode()) {
-        auto result = geode::utils::numFromString<int>(text);
-        if (!result.isOk()) return;
-
-        int frame = result.unwrap();
-
-        editLayer->changeSelectedInputFrame(frame, false);
-
-        return;
-    }
 }
 
 void MacroEditLayer::updatePageInputs(int page) {
